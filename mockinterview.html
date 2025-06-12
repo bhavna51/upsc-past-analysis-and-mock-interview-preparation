@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPSC Interview Simulator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+        .interview-panel {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        .question-area, .response-area, .evaluation-area {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .question-area {
+            background-color: #e8f4fc;
+            border-left: 5px solid #3498db;
+        }
+        .response-area {
+            background-color: #f9f9f9;
+            border-left: 5px solid #95a5a6;
+        }
+        .evaluation-area {
+            background-color: #e8f8f5;
+            border-left: 5px solid #2ecc71;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        #progress {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        #report-link {
+            display: none;
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #2ecc71;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .system-message {
+            font-style: italic;
+            color: #7f8c8d;
+        }
+        .user-message {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .evaluation-message {
+            color: #27ae60;
+        }
+        .bad-evaluation {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>UPSC Interview Simulator</h1>
+            <p>Practice for your civil services interview with AI-powered feedback</p>
+        </header>
+
+        <div class="interview-panel">
+            <h2>Mock Interview Session</h2>
+            <div id="progress">Question 1 of 5</div>
+            
+            <div class="question-area">
+                <h3>Question</h3>
+                <div id="question-text" class="system-message">Press Start Interview to begin</div>
+            </div>
+            
+            <div class="response-area">
+                <h3>Your Response</h3>
+                <div id="response-text">Waiting for your answer...</div>
+            </div>
+            
+            <div class="evaluation-area">
+                <h3>Evaluation</h3>
+                <div id="evaluation-text">Feedback will appear here</div>
+            </div>
+            
+            <div class="controls">
+                <button id="start-btn">Start Interview</button>
+                <button id="respond-btn" disabled>Respond</button>
+                <button id="next-btn" disabled>Next Question</button>
+            </div>
+            
+            <a id="report-link" href="#" target="_blank">Download Your Interview Report</a>
+        </div>
+    </div>
+
+    <script>
+        // Interview state management
+        const interviewState = {
+            currentQuestion: 0,
+            questions: [
+                "What motivated you to pursue a career in civil services?",
+                "How would you handle a situation where your personal ethics conflict with government policy?",
+                "Describe a major current issue in Indian federalism.",
+                "What are the key challenges in implementing welfare schemes in India?",
+                "How would you improve primary education in rural India?"
+            ],
+            responses: [],
+            evaluations: []
+        };
+
+        // DOM elements
+        const startBtn = document.getElementById('start-btn');
+        const respondBtn = document.getElementById('respond-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const questionText = document.getElementById('question-text');
+        const responseText = document.getElementById('response-text');
+        const evaluationText = document.getElementById('evaluation-text');
+        const progressText = document.getElementById('progress');
+        const reportLink = document.getElementById('report-link');
+
+        // Speech recognition setup
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition;
+        
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            
+            recognition.onresult = (event) => {
+                const speechResult = event.results[0][0].transcript;
+                responseText.innerHTML = `<span class="user-message">${speechResult}</span>`;
+                evaluateResponse(speechResult);
+            };
+            
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error', event.error);
+                responseText.textContent = `Error: ${event.error}`;
+                respondBtn.disabled = false;
+            };
+            
+            recognition.onend = () => {
+                respondBtn.disabled = false;
+            };
+        } else {
+            respondBtn.disabled = true;
+            responseText.textContent = "Speech recognition not supported in this browser";
+        }
+
+        // Text-to-speech setup
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.0;
+                window.speechSynthesis.speak(utterance);
+            } else {
+                console.log("Text-to-speech not supported");
+            }
+        }
+
+        // Check if response is relevant to the question
+        function isResponseRelevant(question, response) {
+            if (!response || response.split(' ').length < 5) {
+                return false; // Too short to be relevant
+            }
+            
+            // Convert to lowercase for comparison
+            const q = question.toLowerCase();
+            const r = response.toLowerCase();
+            
+            // Check for common keywords
+            const questionKeywords = q.split(' ');
+            const matchingKeywords = questionKeywords.filter(keyword => 
+                keyword.length > 3 && r.includes(keyword)
+            );
+            
+            return matchingKeywords.length >= 2; // At least 2 matching keywords
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', startInterview);
+        respondBtn.addEventListener('click', startListening);
+        nextBtn.addEventListener('click', nextQuestion);
+
+        // Interview functions
+        function startInterview() {
+            interviewState.currentQuestion = 0;
+            interviewState.responses = [];
+            interviewState.evaluations = [];
+            
+            startBtn.disabled = true;
+            respondBtn.disabled = false;
+            nextBtn.disabled = true;
+            
+            displayQuestion();
+            speak(interviewState.questions[0]);
+        }
+
+        function displayQuestion() {
+            questionText.innerHTML = `<span class="system-message">${interviewState.questions[interviewState.currentQuestion]}</span>`;
+            responseText.textContent = "Waiting for your answer...";
+            evaluationText.textContent = "Feedback will appear here";
+            progressText.textContent = `Question ${interviewState.currentQuestion + 1} of ${interviewState.questions.length}`;
+        }
+
+        function startListening() {
+            if (recognition) {
+                respondBtn.disabled = true;
+                responseText.textContent = "Listening...";
+                recognition.start();
+            }
+        }
+
+        function evaluateResponse(response) {
+            const question = interviewState.questions[interviewState.currentQuestion];
+            
+            // Check if response is relevant
+            if (!isResponseRelevant(question, response)) {
+                const feedback = `
+                    <div class="bad-evaluation">
+                        <strong>Score: 0/10</strong><br>
+                        Your response was not relevant to the question.<br>
+                        <em>Suggestion: Please listen carefully and address the question directly.</em>
+                    </div>
+                `;
+                
+                evaluationText.innerHTML = feedback;
+                speak("Your response was not relevant to the question. Please listen carefully and address the question directly.");
+                
+                // Save evaluation
+                interviewState.evaluations.push({
+                    question: question,
+                    response: response,
+                    score: 0,
+                    feedback: feedback
+                });
+                
+                nextBtn.disabled = false;
+                return;
+            }
+            
+            // Calculate score for relevant responses (based on length and content)
+            const wordCount = response.split(' ').length;
+            let score = Math.min(10, Math.max(4, Math.floor(wordCount / 5)));
+            
+            // Adjust score based on content indicators
+            if (response.includes('example') || response.includes('for instance')) score += 1;
+            if (response.includes('because') || response.includes('reason')) score += 1;
+            if (response.includes('government') || response.includes('policy')) score += 0.5;
+            score = Math.min(10, score); // Cap at 10
+            
+            const feedback = `
+                <div class="evaluation-message">
+                    <strong>Score: ${score.toFixed(1)}/10</strong><br>
+                    ${getFeedbackMessage(score, response.length)}<br>
+                    <em>Suggestion: ${getSuggestion()}</em>
+                </div>
+            `;
+            
+            evaluationText.innerHTML = feedback;
+            speak(`Your score is ${score.toFixed(1)} out of 10. ${getFeedbackMessage(score, response.length)}`);
+            
+            // Save evaluation
+            interviewState.evaluations.push({
+                question: question,
+                response: response,
+                score: score,
+                feedback: feedback
+            });
+            
+            nextBtn.disabled = false;
+        }
+
+        function nextQuestion() {
+            interviewState.currentQuestion++;
+            
+            if (interviewState.currentQuestion < interviewState.questions.length) {
+                nextBtn.disabled = true;
+                displayQuestion();
+                speak(interviewState.questions[interviewState.currentQuestion]);
+            } else {
+                completeInterview();
+            }
+        }
+
+        function completeInterview() {
+            questionText.textContent = "Interview completed!";
+            responseText.textContent = "";
+            evaluationText.textContent = "Thank you for completing the mock interview";
+            
+            startBtn.disabled = false;
+            respondBtn.disabled = true;
+            nextBtn.disabled = true;
+            
+            // Generate report (simulated)
+            generateReport();
+        }
+
+        function generateReport() {
+            // In a real implementation, this would call your Python backend
+            const reportContent = `
+                UPSC Interview Report\n
+                Date: ${new Date().toLocaleString()}\n\n
+                ${interviewState.evaluations.map((eval, i) => 
+                    `Question ${i+1}: ${eval.question}\n` +
+                    `Your Response: ${eval.response}\n` +
+                    `Score: ${eval.score.toFixed(1)}/10\n` +
+                    `Feedback: ${eval.feedback.replace(/<[^>]*>/g, '')}\n\n`
+                ).join('')}
+                Average Score: ${calculateAverageScore()}/10
+            `;
+            
+            const blob = new Blob([reportContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            reportLink.href = url;
+            reportLink.download = `upsc_interview_report_${new Date().toISOString().slice(0,10)}.txt`;
+            reportLink.style.display = 'block';
+            speak("Interview completed. You can now download your report.");
+        }
+
+        // Helper functions
+        function calculateAverageScore() {
+            const sum = interviewState.evaluations.reduce((total, eval) => total + eval.score, 0);
+            return (sum / interviewState.evaluations.length).toFixed(1);
+        }
+
+        function getFeedbackMessage(score, responseLength) {
+            if (score < 5) return "Your response needs significant improvement in content and structure.";
+            if (score < 7) return "Good attempt, but could use more depth and specific examples.";
+            if (score < 9) return "Well-articulated response with good points and structure.";
+            return "Excellent response! Comprehensive, well-structured, and relevant.";
+        }
+
+        function getSuggestion() {
+            const suggestions = [
+                "Try to cite specific examples or data to support your points",
+                "Structure your answer with clear introduction, body, and conclusion",
+                "Connect your answer to current affairs or recent government initiatives",
+                "Consider multiple perspectives on the issue",
+                "Include relevant constitutional provisions or articles",
+                "Mention specific government schemes or policies related to the question",
+                "Provide both pros and cons when discussing policy matters",
+                "Use data or statistics to strengthen your arguments"
+            ];
+            return suggestions[Math.floor(Math.random() * suggestions.length)];
+        }
+    </script>
+</body>
+</html>

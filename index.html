@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview System</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .section button {
+            background-color: #0fca2e;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* About section modal styles */
+        #about-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        #about-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        #close-about {
+            float: right;
+            cursor: pointer;
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav>
+        <a href="#">Home</a>
+        <a href="#" onclick="showAbout(); return false;">About</a>
+        <a href="#">Dashboard</a>
+        <a href="#">Feedback</a>
+        <a href="#">Progress</a>
+    </nav>
+
+    <!-- About Modal -->
+    <div id="about-modal">
+        <div id="about-content">
+            <span id="close-about" onclick="hideAbout()">&times;</span>
+            <h2>About UPSC Interview Simulator</h2>
+            <p>The UPSC Interview Simulator is an AI-powered platform designed to help civil services aspirants prepare for their personality test interview through realistic mock interviews with intelligent feedback.</p>
+            
+            <h3>Key Features:</h3>
+            <ul>
+                <li><strong>Realistic UPSC-style questions</strong> curated by experts</li>
+                <li><strong>Voice-based interaction</strong> that mimics actual interview conditions</li>
+                <li><strong>AI-powered evaluation</strong> of your responses</li>
+                <li><strong>Detailed feedback</strong> on content, structure, and relevance</li>
+                <li><strong>Performance reports</strong> to track your progress</li>
+                <li><strong>UPSC-specific suggestions</strong> for improvement</li>
+            </ul>
+            
+            <h3>How It Works:</h3>
+            <ol>
+                <li>Start a mock interview session</li>
+                <li>Respond to questions verbally (just like a real interview)</li>
+                <li>Receive immediate AI evaluation</li>
+                <li>Review detailed feedback and suggestions</li>
+                <li>Download your interview report for later review</li>
+            </ol>
+            
+            <p>This tool is designed to help you develop the clarity, depth, and structure needed to excel in your UPSC personality test. Regular practice will help you articulate your thoughts more effectively and handle interview pressure with confidence.</p>
+            
+            <p><em>Note: This is a simulation tool and should be used alongside traditional preparation methods.</em></p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="section" id="analytics">
+            <h2>Previous Civil Services Analysis</h2>
+            <p>View analysis insights from previous data.</p>
+            <button onclick="openGraphPage()">View</button>
+        </div>
+
+        <div class="section" id="track">
+            <h2>Mock Interview</h2>
+            <p>Monitor and analyze user responses.</p>
+            <button onclick="startMockInterview()">Start Interview</button>
+        </div>
+
+        <div class="section" id="generate">
+            <h2>Subjectwise Insights</h2>
+            <p>Previous year question analysis.</p>
+            <button onclick="openSubjectInsights()">Generate</button>
+        </div>
+
+        <div class="section" id="planner">
+            <h2>Study Planner</h2>
+            <p>Create a personalized study plan for UPSC preparation.</p>
+            <button onclick="window.location.href='studyplanner.html'">Open Planner</button>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+    <script>
+        function startMockInterview() {
+            window.location.href = "mockinterview.html";
+        }
+
+        function openGraphPage() {
+            window.open("https://mjbpu9gktcggz4gnnytsf6.streamlit.app/", "_blank");
+        }
+
+        function showAbout() {
+            document.getElementById('about-modal').style.display = 'flex';
+        }
+
+        function hideAbout() {
+            document.getElementById('about-modal').style.display = 'none';
+        }
+
+        function openSubjectInsights() {
+            window.open("https://d8baf5oxplumwpn3etes3r.streamlit.app/", "_blank");
+        }
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('about-modal')) {
+                hideAbout();
+            }
+        }
+    </script>
+</body>
+</html>

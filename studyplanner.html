@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPSC Study Planner</title>
+    <style>
+        /* Basic Styling */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            margin: 50px auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        label {
+            font-size: 14px;
+            margin-top: 8px;
+            display: block;
+        }
+
+        input,
+        button,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            margin-top: 10px;
+            border: none;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .task-list {
+            margin-top: 20px;
+        }
+
+        .task-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .task-item input[type="checkbox"] {
+            margin-right: 10px;
+            width: auto;
+        }
+
+        #progress {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px;
+            background-color: #e8f5e9;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        #studyPlan {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                width: 95%;
+                margin: 20px auto;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📚 UPSC Study Planner</h2>
+
+        <!-- Step 1: Collect Daily Schedule -->
+        <div id="scheduleForm">
+            <h3>Tell us about your daily schedule:</h3>
+
+            <label for="activities">What activities do you do in your day? (e.g., Breakfast, Exercise, Breaks)</label>
+            <textarea id="activities" rows="3" placeholder="e.g., Breakfast, Gym, Lunch, Nap, etc."></textarea>
+
+            <label for="studyTime">When do you prefer to study?</label>
+            <select id="studyTime">
+                <option value="Morning">Morning (5 AM - 9 AM)</option>
+                <option value="Afternoon">Afternoon (12 PM - 3 PM)</option>
+                <option value="Evening">Evening (7 PM - 10 PM)</option>
+            </select>
+
+            <label for="startTime">Start Time:</label>
+            <input type="time" id="startTime" required>
+
+            <label for="endTime">End Time:</label>
+            <input type="time" id="endTime" required>
+
+            <button onclick="generatePlan()">Generate Study Plan</button>
+        </div>
+
+        <!-- Step 2: Study Plan and Task List -->
+        <div id="studyPlan">
+            <h3>Your Study Plan</h3>
+            <div id="taskList" class="task-list"></div>
+            <button onclick="saveProgress()">Save Progress</button>
+            <div id="progress"></div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+        const subjects = ["Polity", "History", "Economy", "Geography", "Current Affairs", "Science & Technology", "Ethics"];
+
+        // Load saved tasks if available
+        function loadSavedTasks() {
+            const savedTasks = localStorage.getItem('studyPlan');
+            if (savedTasks) {
+                tasks = JSON.parse(savedTasks);
+                if (tasks.length > 0) {
+                    renderTasks();
+                    document.getElementById('studyPlan').style.display = "block";
+                }
+            }
+        }
+
+        // Generate Plan Based on Schedule
+        function generatePlan() {
+            const activities = document.getElementById('activities').value.trim();
+            const studyTime = document.getElementById('studyTime').value;
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+
+            if (!startTime || !endTime) {
+                alert("⏰ Please provide valid start and end times for study sessions!");
+                return;
+            }
+
+            const totalHours = calculateHours(startTime, endTime);
+            if (totalHours <= 0) {
+                alert("⚠ End time should be greater than start time!");
+                return;
+            }
+
+            tasks = createTasks(totalHours, studyTime, activities);
+            renderTasks();
+            document.getElementById('studyPlan').style.display = "block";
+            
+            // Save to localStorage
+            localStorage.setItem('studyPlan', JSON.stringify(tasks));
+        }
+
+        // Calculate Total Study Hours
+        function calculateHours(start, end) {
+            const startTime = new Date(`2023-01-01T${start}`);
+            const endTime = new Date(`2023-01-01T${end}`);
+            const diff = (endTime - startTime) / (1000 * 60 * 60);
+            return diff > 0 ? diff : 0;
+        }
+
+        // Create Study Plan by Dividing Time Between Subjects
+        function createTasks(hours, studyTime, activities) {
+            const tasks = [];
+            const perTaskTime = Math.floor((hours * 60) / subjects.length);
+
+            subjects.forEach((subject, index) => {
+                tasks.push({
+                    id: index,
+                    name: `${subject} - Session ${index + 1} (${studyTime})`,
+                    completed: false,
+                    duration: perTaskTime,
+                    activities: activities
+                });
+            });
+
+            return tasks;
+        }
+
+        // Render Task List with Checkboxes
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = "";
+
+            tasks.forEach((task, index) => {
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item';
+                taskItem.innerHTML = `
+                    <input type="checkbox" id="task-${index}" ${task.completed ? 'checked' : ''} 
+                           onchange="updateTask(${index})">
+                    <label for="task-${index}">${task.name} (${task.duration} mins)</label>
+                `;
+                taskList.appendChild(taskItem);
+            });
+
+            analyzeProgress();
+        }
+
+        // Update Task Status
+        function updateTask(index) {
+            tasks[index].completed = document.getElementById(`task-${index}`).checked;
+            analyzeProgress();
+            localStorage.setItem('studyPlan', JSON.stringify(tasks));
+        }
+
+        // Analyze Task Progress
+        function analyzeProgress() {
+            const completedTasks = tasks.filter(task => task.completed).length;
+            const totalTasks = tasks.length;
+            const percentage = totalTasks === 0 ? 0 : ((completedTasks / totalTasks) * 100).toFixed(2);
+            document.getElementById('progress').innerHTML = `
+                ✅ Progress: ${percentage}% (${completedTasks}/${totalTasks} tasks completed)
+            `;
+        }
+
+        // Save progress to server
+        async function saveToServer() {
+            try {
+                const userId = 1; // Replace with actual user ID from your session
+                const totalHours = calculateHours(
+                    document.getElementById('startTime').value,
+                    document.getElementById('endTime').value
+                );
+                
+                const completionPercentage = tasks.length > 0 
+                    ? ((tasks.filter(t => t.completed).length / tasks.length) * 100).toFixed(2)
+                    : 0;
+
+                const response = await fetch('save_study_plan.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        activities: document.getElementById('activities').value,
+                        study_time: document.getElementById('studyTime').value,
+                        start_time: document.getElementById('startTime').value,
+                        end_time: document.getElementById('endTime').value,
+                        total_hours: totalHours,
+                        tasks: tasks,
+                        completion_percentage: completionPercentage
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Progress saved to server!');
+                } else {
+                    alert('Error saving progress: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to save progress to server');
+            }
+        }
+
+        // Save Task Progress to both localStorage and server
+        function saveProgress() {
+            // Update task completion status
+            tasks.forEach((task, index) => {
+                task.completed = document.getElementById(`task-${index}`).checked;
+            });
+            
+            localStorage.setItem('studyPlan', JSON.stringify(tasks));
+            saveToServer(); // Call the new function to save to backend
+        }
+
+        // Load saved tasks when page loads
+        window.onload = loadSavedTasks;
+    </script>
+</body>
+</html>
