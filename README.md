@@ -316,18 +316,12 @@ streamlit run abc.py
 
 # 👩‍💻 Author
 
-**Bhumi Boinwad**
+**Bhavna Datal**
 
 Artificial Intelligence & Data Science Engineer
 
 GitHub:
-https://github.com/Bhumi472
+https://github.com/bhavna51
 
 LinkedIn:
-(https://www.linkedin.com/in/bhumi-boinwad-363a3a313/)
-
----
-
-# ⭐ If you like this project
-
-Give it a ⭐ on GitHub!
+https://www.linkedin.com/in/bhavna-datal
